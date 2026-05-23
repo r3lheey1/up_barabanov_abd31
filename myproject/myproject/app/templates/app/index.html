@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ателье — Система управления</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        /* хедер */
+        .header {
+            background: linear-gradient(135deg, #25351e, rgb(31 47 26 / 0.5));
+            color: #388705;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo::before { content: ""; font-size: 28px; }
+        .nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .nav a:hover {
+            background: rgb(31 47 26 / 0.5);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-info span {
+            color: #ffffff;
+        }
+        .logout-btn {
+            background: rgb(60 122 18 / 0.5);
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+        }
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* мейн */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: rgb(60 122 18 / 0.2);
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgb(60 122 18 / 0.5);
+        }
+
+        /* формы */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgb(110 214 24 / 0.68);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary { background: rgb(60 122 18 / 0.5); color: white; }
+        .btn-primary:hover { background: rgb(60 122 18 / 0.5); }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-warning:hover { background: #e67e22; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #219a52; }
+        .btn-secondary { background: #95a5a6; color: white; }
+
+        /* таблицы */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: rgb(60 122 18 / 0.5);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        tr:hover { background: rgb(110 214 24 / 0.12); }
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btn {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        /* поиск на странице клиентов */
+        .search-bar {
+            background: rgb(60 122 18 / 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #6ed618;
+            border-radius: 8px;
+        }
+
+        /* херни со статусами */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge-success { background: #baa665; color: white; }
+        .badge-work { background: rgb(186 166 101 / 0.3); color: white; }
+        .badge-primary { background: rgb(186 166 101 / 0.65); color: white; }
+
+        .error {
+            background: #fee;
+            color: #c0392b;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .empty-row { text-align: center; padding: 40px; color: #999; }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #95a5a6;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- хедер для авторизованных -->
+{% if page != 'login' and page != 'register' %}
+<div class="header">
+    <div class="logo">ATELIER</div>
+    <div class="nav">
+        <a href="{% url 'index' %}"> Главная</a>
+        <a href="{% url 'clients' %}"> Клиенты</a>
+        <a href="{% url 'orders' %}"> Заказы</a>
+    </div>
+    <div class="user-info">
+        <span> {{ client_name }}</span>
+        <a href="{% url 'logout' %}" class="logout-btn"> Выйти</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="container">
+
+    <!-- форма входа -->
+    {% if page == 'login' %}
+    <div class="card" style="max-width: 450px; margin: 50px auto;">
+        <h2> Вход в систему</h2>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+        </form>
+        <p style="margin-top: 20px; text-align: center;">
+            Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- форма регистрации -->
+    {% if page == 'register' %}
+    <div class="card" style="max-width: 550px; margin: 50px auto;">
+        <h2> Регистрация нового клиента</h2>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>ФИО *</label>
+                <input type="text" name="full_name" required>
+            </div>
+            <div class="form-group">
+                <label>Телефон *</label>
+                <input type="text" name="phone" required>
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Адрес</label>
+                <input type="text" name="address">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Пароль *</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Подтверждение пароля *</label>
+                    <input type="password" name="password_confirm" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
+        </form>
+        <p style="margin-top: 20px; text-align: center;">
+            Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- мейн страница -->
+    {% if page == 'index' %}
+    <div class="card">
+        <h2> Статистика</h2>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="background: rgb(60 122 18 / 0.5); color: #2c3e50; padding: 20px; border-radius: 12px; flex: 1;">
+                <h3>Клиентов</h3>
+                <div style="font-size: 32px; font-weight: bold;">{{ clients.count }}</div>
+            </div>
+            <div style="background: rgb(60 122 18 / 0.5); color: #2c3e50; padding: 20px; border-radius: 12px; flex: 1;">
+                <h3>Заказов</h3>
+                <div style="font-size: 32px; font-weight: bold;">{{ orders.count }}</div>
+            </div>
+            <div style="background: rgb(60 122 18 / 0.5); color: #2c3e50; padding: 20px; border-radius: 12px; flex: 1;">
+                <h3>Услуг</h3>
+                <div style="font-size: 32px; font-weight: bold;">{{ services.count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2> Последние заказы</h2>
+        <table>
+            <thead><tr><th>№ заказа</th><th>Клиент</th><th>Дата</th><th>Стоимость</th><th>Статус</th></tr></thead>
+            <tbody>
+                {% for order in orders|slice:":5" %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.client.full_name }}</td>
+                    <td>{{ order.order_date|date:"d.m.Y" }}</td>
+                    <td>{{ order.total_cost }} ₽</td>
+                    <td>{% if order.status == 'Выполнен' %}<span class="badge badge-success">Выполнен</span>{% else %}<span class="badge badge-work">{{ order.status }}</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="empty-row">Нет заказов</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- страница лиентов -->
+    {% if page == 'clients' %}
+    <div class="card">
+        <h2> Управление клиентами</h2>
+
+        <!-- поиск у клиентов -->
+        <div class="search-bar">
+            <form method="get" style="display: flex; gap: 10px; width: 100%;">
+                <input type="text" name="search" placeholder="Поиск по имени, телефону или email..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-primary"> Найти</button>
+                {% if search_query %}
+                <a href="{% url 'clients' %}" class="btn btn-secondary">Сбросить</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>ФИО</th><th>Телефон</th><th>Email</th><th>Адрес</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr>
+                    <td>{{ client.id }}</td>
+                    <td>{{ client.full_name }}</td>
+                    <td>{{ client.phone }}</td>
+                    <td>{{ client.email }}</td>
+                    <td>{{ client.address|default:"—" }}</td>
+
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty-row">Клиенты не найдены</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!--  редактирование клиента -->
+    {% if page == 'client_edit' %}
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2>✏ Редактирование клиента</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>ФИО</label>
+                <input type="text" name="full_name" value="{{ client.full_name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Телефон</label>
+                <input type="text" name="phone" value="{{ client.phone }}" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" value="{{ client.email }}" required>
+            </div>
+            <div class="form-group">
+                <label>Адрес</label>
+                <input type="text" name="address" value="{{ client.address|default:'' }}">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary"> Сохранить</button>
+                <a href="{% url 'clients' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <!--  зкаказы  -->
+    {% if page == 'orders' %}
+    <div class="card">
+        <h2> Все заказы</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>№ заказа</th><th>Клиент</th><th>Исполнитель</th><th>Дата</th><th>Стоимость</th><th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.client.full_name }}</td>
+                    <td>{% if order.employee %}{{ order.employee.last_name }}{% else %}—{% endif %}</td>
+                    <td>{{ order.order_date|date:"d.m.Y" }}</td>
+                    <td>{{ order.total_cost }} ₽</td>
+                    <td>{% if order.status == 'Выполнен' %}<span class="badge badge-success">Выполнен</span>{% elif order.status == 'В работе' %}<span class="badge badge-work">В работе</span>{% else %}<span class="badge badge-primary">{{ order.status }}</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty-row">Нет заказов</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+
+<div class="footer">
+    Ателье — Система управления заказами | 2026
+</div>
+
+</body>
+</html>
